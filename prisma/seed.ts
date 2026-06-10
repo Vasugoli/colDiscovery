@@ -1,7 +1,13 @@
-import { PrismaClient, CollegeType } from "@prisma/client";
+import { PrismaClient, College } from "../src/generated/prisma";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import bcrypt from "bcryptjs";
+
+enum CollegeType {
+  GOVERNMENT = "GOVERNMENT",
+  PRIVATE = "PRIVATE",
+  DEEMED = "DEEMED"
+}
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -68,10 +74,10 @@ const COURSES = [
 ];
 
 const RECRUITERS = [
-  "Google", "Microsoft", "Amazon", "Meta", "Apple", "Goldman Sachs", 
-  "JP Morgan Chase", "McKinsey & Company", "Deloitte", "PwC", 
-  "KPMG", "EY", "Tata Consultancy Services (TCS)", "Infosys", 
-  "Wipro", "HCL Technologies", "Accenture", "Cognizant", 
+  "Google", "Microsoft", "Amazon", "Meta", "Apple", "Goldman Sachs",
+  "JP Morgan Chase", "McKinsey & Company", "Deloitte", "PwC",
+  "KPMG", "EY", "Tata Consultancy Services (TCS)", "Infosys",
+  "Wipro", "HCL Technologies", "Accenture", "Cognizant",
   "Larsen & Toubro (L&T)", "Reliance Industries"
 ];
 
@@ -116,7 +122,7 @@ async function main() {
   console.log(`Created default user: ${testUser.email} / password123`);
 
   console.log("Generating colleges...");
-  const createdColleges: any[] = [];
+  const createdColleges: College[] = [];
 
   // Generate 50 unique colleges
   for (let i = 0; i < 50; i++) {
@@ -128,7 +134,7 @@ async function main() {
     // Pick name template
     const template = COLLEGE_NAMES[i % COLLEGE_NAMES.length];
     const type = template.types[Math.floor(Math.random() * template.types.length)];
-    
+
     // Construct college name
     let name = "";
     if (template.prefix.includes("University") || template.prefix.includes("Academy") || template.prefix.includes("College")) {
@@ -144,7 +150,7 @@ async function main() {
 
     const slug = generateSlug(name);
     const established = Math.floor(Math.random() * (2018 - 1950 + 1)) + 1950;
-    
+
     // Rating
     const rating = Math.round((Math.random() * (5.0 - 3.2) + 3.2) * 10) / 10;
     const totalRating = Math.floor(Math.random() * (850 - 50 + 1)) + 50;

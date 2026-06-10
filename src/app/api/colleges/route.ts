@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collegeQuerySchema } from "@/validations";
-import { CollegeType } from "@prisma/client";
+import { CollegeType } from "../../../generated/prisma";
 
 export async function GET(request: NextRequest) {
   try {
